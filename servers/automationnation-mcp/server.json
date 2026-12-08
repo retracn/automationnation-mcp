@@ -3,7 +3,7 @@
   "name": "io.github.retracn/automationnation-mcp",
   "title": "AutomationNation Data Tools",
   "description": "Agent tools: Google web search, Flights, Hotels, Shopping, News, Jobs, Trends, Maps leads, YouTube",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "websiteUrl": "https://github.com/retracn/automationnation-mcp",
   "repository": {
     "url": "https://github.com/retracn/automationnation-mcp",
@@ -21,9 +21,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/retracn/automationnation-mcp/releases/download/v1.1.1/automationnation-mcp.mcpb",
-      "version": "1.1.1",
-      "fileSha256": "98bff8717e521e75f46a7531c113f8666a65dbe283ee2f52a9fd4570ea5322e7",
+      "identifier": "https://github.com/retracn/automationnation-mcp/releases/download/v1.2.0/automationnation-mcp.mcpb",
+      "version": "1.2.0",
+      "fileSha256": "844365d83cd3fa095a5e259c326fde82991de2279e2a10267cb1b7b7aab046d2",
       "transport": {
         "type": "stdio"
       },

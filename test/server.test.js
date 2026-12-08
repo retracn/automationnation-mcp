@@ -31,6 +31,11 @@ const mock = createServer(async (req, res) => {
         polls += 1;
         return send(200, { data: { id: `run-${run[1]}`, status: 'SUCCEEDED', defaultDatasetId: `ds-${run[1]}`, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString() } });
     }
+    if (url.pathname === '/standby/google-flights-scraper/flights') return send(200, { count: 2, flights: ROWS['automationnation~google-flights-scraper'] });
+    if (url.pathname === '/standby/youtube-transcript-scraper/transcript') {
+        if (url.searchParams.get('url') === 'nocaptions1') return send(404, { videoId: 'nocaptions1', status: 'no_captions', error: 'No captions. Nothing was charged.' });
+        return send(200, ROWS['automationnation~youtube-transcript-scraper'][0]);
+    }
     if (url.pathname === '/cse/customsearch/v1') {
         const start = Number(url.searchParams.get('start'));
         const num = Number(url.searchParams.get('num'));
@@ -60,7 +65,7 @@ afterEach(async () => {
 async function connect(env) {
     const client = new Client({ name: 'test', version: '1.0.0' });
     open.add(client);
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: ['src/index.js'], env: { PATH: process.env.PATH, APIFY_API_BASE_URL: base, AUTOMATIONNATION_CSE_URL: `${base}/cse/customsearch/v1`, ...env } }));
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: ['src/index.js'], env: { PATH: process.env.PATH, APIFY_API_BASE_URL: base, AUTOMATIONNATION_CSE_URL: `${base}/cse/customsearch/v1`, AUTOMATIONNATION_STANDBY_BASE: `${base}/standby/{slug}`, ...env } }));
     return client;
 }
 
@@ -83,17 +88,17 @@ test('toolsets limit the tools', async () => {
     assert.deepEqual(tools.map((t) => t.name).sort(), ['get_run_results', 'search_flights', 'search_hotels']);
 });
 
-test('search_flights maps input, caps spend and shapes rows', async () => {
+test('search_flights without a date starts a capped run and shapes rows', async () => {
     calls.length = 0;
     const client = await connect({ APIFY_TOKEN: 'test-token' });
-    const res = await client.callTool({ name: 'search_flights', arguments: { origin: 'JFK', destination: 'LHR', departure_date: '2026-11-12', cabin_class: 'premium_economy', stops: 'one_stop_or_fewer', max_results: 5 } });
+    const res = await client.callTool({ name: 'search_flights', arguments: { origin: 'JFK', destination: 'LHR', cabin_class: 'premium_economy', stops: 'one_stop_or_fewer', max_results: 5 } });
     assert.ok(!res.isError, res.content[0].text);
     const start = calls.find((c) => c.method === 'POST');
     assert.equal(start.path, '/acts/automationnation~google-flights-scraper/runs');
     assert.equal(start.auth, 'Bearer test-token');
     assert.equal(start.query.maxItems, '5');
     assert.equal(start.query.maxTotalChargeUsd, '0.25');
-    assert.deepEqual(start.body, { origin: 'JFK', destination: 'LHR', departureDate: '2026-11-12', adults: 1, cabinClass: 'premiumEconomy', stops: 'oneStop', currency: 'USD', country: 'us', maxFlightsPerSearch: 5 });
+    assert.deepEqual(start.body, { origin: 'JFK', destination: 'LHR', adults: 1, cabinClass: 'premiumEconomy', stops: 'oneStop', currency: 'USD', country: 'us', maxFlightsPerSearch: 5 });
     const [head, runLine, json] = res.content[0].text.split('\n');
     assert.match(head, /^2 flights JFK → LHR departing 2026-11-12\. Google Flights: https/);
     assert.match(runLine, /console\.apify\.com\/view\/runs\/run-automationnation~google-flights-scraper \(SUCCEEDED/);
@@ -101,6 +106,21 @@ test('search_flights maps input, caps spend and shapes rows', async () => {
     assert.equal(rows[0].price, 412);
     assert.equal(rows[0].legs, undefined, 'verbose fields are dropped');
     assert.equal(rows[0].scrapedAt, undefined);
+});
+
+test('search_flights with a date uses the instant API, no run', async () => {
+    calls.length = 0;
+    const client = await connect({ APIFY_TOKEN: 'test-token' });
+    const res = await client.callTool({ name: 'search_flights', arguments: { origin: 'JFK', destination: 'LHR', departure_date: '2026-11-12', cabin_class: 'premium_economy', stops: 'one_stop_or_fewer', max_results: 5 } });
+    assert.ok(!res.isError, res.content[0].text);
+    assert.equal(calls.filter((c) => c.method === 'POST').length, 0, 'no Actor run');
+    const call = calls.find((c) => c.path === '/standby/google-flights-scraper/flights');
+    assert.equal(call.auth, 'Bearer test-token');
+    assert.deepEqual(call.query, { from: 'JFK', to: 'LHR', date: '2026-11-12', adults: '1', cabin: 'premiumEconomy', stops: 'oneStop', currency: 'USD', country: 'us', max: '5' });
+    const [head, served, json] = res.content[0].text.split('\n');
+    assert.match(head, /^2 flights JFK → LHR departing 2026-11-12/);
+    assert.match(served, /Served by https:\/\/apify\.com\/automationnation\/google-flights-scraper .*billed per result/);
+    assert.equal(JSON.parse(json)[0].legs, undefined);
 });
 
 test('transcripts honour timestamps and the character limit', async () => {
@@ -111,6 +131,14 @@ test('transcripts honour timestamps and the character limit', async () => {
     const plain = await client.callTool({ name: 'get_youtube_transcripts', arguments: { videos: ['abc12345678'], max_characters: 1000 } });
     const prow = JSON.parse(plain.content[0].text.split('\n').slice(2).join('\n'))[0];
     assert.ok(prow.transcript.length <= 1001);
+    // A video without captions comes back as a row with its status (free), not as a failure of the whole call.
+    const mixed = await client.callTool({ name: 'get_youtube_transcripts', arguments: { videos: ['abc12345678', 'nocaptions1'], max_characters: 1000 } });
+    assert.ok(!mixed.isError);
+    assert.match(mixed.content[0].text, /^1 of 2 videos have a transcript/);
+    // Channels need a normal run.
+    calls.length = 0;
+    await client.callTool({ name: 'get_youtube_transcripts', arguments: { videos: ['https://www.youtube.com/@mkbhd'] } });
+    assert.equal(calls.find((c) => c.method === 'POST')?.path, '/acts/automationnation~youtube-transcript-scraper/runs');
 });
 
 test('UK leads need a city or postcode; Actor defaults are overridden', async () => {

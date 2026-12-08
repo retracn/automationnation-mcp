@@ -51,10 +51,20 @@ const JOB_COUNTRIES = ['us', 'gb', 'ca', 'in', 'sg', 'za', 'ae', 'ph', 'my', 'ng
 const IMAGE_COLORS = ['any', 'color', 'black_and_white', 'transparent', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'white', 'gray', 'black', 'brown'];
 const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
+// Instant APIs: most Actors also answer over HTTP in Standby mode (a warm container, no Actor start per call).
+// A tool's endpoint(args) returns { requests: [{ url, params }], rows(body, params), billing, errorRows? } or null
+// to start a normal Actor run instead. AUTOMATIONNATION_STANDBY_BASE (with {slug}) points them elsewhere for tests.
+const standby = (slug, path) => `${(process.env.AUTOMATIONNATION_STANDBY_BASE || 'https://automationnation--{slug}.apify.actor').replace('{slug}', slug)}${path}`;
+const CSE_URL = process.env.AUTOMATIONNATION_CSE_URL || standby('google-custom-search-api', '/customsearch/v1');
+const PER_RESULT = 'billed per result returned on your Apify account';
+const SINGLE_VIDEO = /^(?:[\w-]{11}|https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)[\w-]{11}\S*)$/;
+
 const appStore = (a) => {
     if (a.store !== 'auto') return a.store;
     return /play\.google\.com/i.test(a.app) || isPackageName(a.app) ? 'google_play' : 'app_store';
 };
+
+const serpEndpoint = (slug, params) => ({ requests: [{ url: standby(slug, '/search'), params }], rows: (body) => body.results ?? [], billing: PER_RESULT });
 
 export const TOOLS = [
     {
@@ -62,7 +72,7 @@ export const TOOLS = [
         title: 'Google Flights search',
         toolsets: ['travel'],
         slug: 'google-flights-scraper',
-        cost: { unit: 0.0002 },
+        cost: { unit: 0.0005 },
         description: `Search Google Flights for one route and date. Returns each flight's total price, airlines, flight numbers, departure and arrival times, duration, stops and layovers, CO2 emissions, and whether Google marks it as a best flight. One way by default; set return_date for round-trip prices. Use it for flight prices, schedules and the cheapest or fastest options between two places. Typically 5–20 seconds. Cost on your Apify account: ${price('google-flights-scraper')}.`,
         inputSchema: {
             origin: z.string().min(2).describe('Departure airport code (JFK) or city (New York).'),
@@ -89,6 +99,15 @@ export const TOOLS = [
             maxFlightsPerSearch: a.max_results,
         }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => (a.departure_date ? {
+            requests: [{ url: standby('google-flights-scraper', '/flights'), params: {
+                from: a.origin, to: a.destination, date: a.departure_date, ...(a.return_date && { returnDate: a.return_date }), adults: a.adults,
+                cabin: camel(a.cabin_class), stops: a.stops === 'one_stop_or_fewer' ? 'oneStop' : a.stops, currency: a.currency.toUpperCase(),
+                country: a.country.toLowerCase(), max: a.max_results,
+            } }],
+            rows: (body) => body.flights ?? [],
+            billing: PER_RESULT,
+        } : null),
         format: (items) => shape(items, [
             'price', 'currency', 'isBest', 'airlines', 'flightNumbers', 'from', 'fromAirport', 'to', 'toAirport', 'departure', 'arrival',
             'duration', 'stops', ['layovers', { maxArray: 4 }], 'emissionsKg', 'emissionsVsTypicalPercent', 'departureDate', 'returnDate', 'priceNote',
@@ -127,6 +146,16 @@ export const TOOLS = [
             maxHotelsPerSearch: a.max_results,
         }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => ({
+            requests: [{ url: standby('google-hotels-scraper', '/hotels'), params: {
+                q: a.location, ...(a.check_in && { checkIn: a.check_in }), ...(a.check_out && { checkOut: a.check_out }), adults: a.adults,
+                ...(a.min_rating !== 'any' && { minRating: a.min_rating }), ...(a.min_stars !== 'any' && { minHotelClass: a.min_stars }),
+                ...(a.max_price_per_night && { maxPricePerNight: a.max_price_per_night }), ...(a.currency && { currency: a.currency.toUpperCase() }),
+                country: a.country.toLowerCase(), max: a.max_results,
+            } }],
+            rows: (body) => body.hotels ?? [],
+            billing: PER_RESULT,
+        }),
         format: (items) => shape(items, [
             'name', 'hotelClass', 'rating', 'reviewCount', 'pricePerNight', 'pricePerNightWithTaxes', 'estimatedStayTotal', 'currency',
             'checkIn', 'checkOut', 'nights', ['description', { maxString: 250 }], ['nearby', { maxArray: 3 }], 'website', 'googleHotelsUrl', 'latitude', 'longitude',
@@ -159,17 +188,21 @@ export const TOOLS = [
         // Served by the Actor's Custom Search-compatible HTTP endpoint (a warm Standby run, no Actor start per
         // call): one request per page of up to 10 results, all pages at once.
         endpoint: (a) => {
-            const params = {
+            const base = {
                 q: a.query, gl: a.country.toLowerCase(), hl: a.language,
                 ...(a.site && { siteSearch: a.site }),
                 ...(a.file_type && { fileType: a.file_type.replace(/^\./, '') }),
                 ...(a.time !== 'any' && { dateRestrict: { day: 'd1', week: 'w1', month: 'm1', year: 'y1' }[a.time] }),
             };
-            const pages = [];
+            const requests = [];
             for (let start = 1; start <= Math.min(a.max_results, 100); start += 10) {
-                pages.push({ ...params, start: String(start), num: String(Math.min(10, a.max_results - start + 1)) });
+                requests.push({ url: CSE_URL, params: { ...base, start: String(start), num: String(Math.min(10, a.max_results - start + 1)) } });
             }
-            return pages;
+            return {
+                requests,
+                rows: (body, params) => (body.items ?? []).map((item, i) => ({ position: Number(params.start) + i, ...item })),
+                billing: 'billed per search of up to 10 results on your Apify account',
+            };
         },
         format: (items) => shape(items, ['position', 'title', 'link', 'displayLink', ['snippet', { maxString: 300 }]]),
         summary: (items, a) => `${items.length} Google results for "${a.query}"${a.site ? ` on ${a.site}` : ''}.`,
@@ -188,6 +221,7 @@ export const TOOLS = [
         },
         input: (a) => ({ queries: [a.query], country: a.country.toLowerCase(), maxResultsPerQuery: a.max_results }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => serpEndpoint('google-shopping-scraper', { q: a.query, country: a.country.toLowerCase(), max: a.max_results }),
         format: (items) => shape(items, [
             'title', 'price', 'currency', 'oldPrice', 'discountPercent', 'store', 'moreStores', 'delivery', 'returns', 'rating', 'reviewCount', 'badges', 'googleShoppingUrl',
         ]),
@@ -217,6 +251,15 @@ export const TOOLS = [
             maxVideosPerChannel: a.max_videos_per_channel,
         }),
         maxItems: (a) => Math.min(150, a.videos.length * a.max_videos_per_channel),
+        // Single videos go to the instant transcript API, one request each; channels and playlists need a run.
+        endpoint: (a) => (a.videos.every((v) => SINGLE_VIDEO.test(v.trim())) ? {
+            requests: a.videos.map((v) => ({ url: standby('youtube-transcript-scraper', '/transcript'), params: {
+                url: v.trim(), language: a.language, ...(a.translate_to && { translateTo: a.translate_to }), timestamps: true, autoCaptions: true,
+            } })),
+            rows: (body) => [body],
+            errorRows: (body) => (body?.status ? [body] : []),
+            billing: 'billed per transcript returned on your Apify account; videos without captions are free',
+        } : null),
         format: (items, a) => items.map((v) => {
             const text = a.include_timestamps && Array.isArray(v.segments) && v.segments.length
                 ? v.segments.map((s) => `[${formatSeconds(s.start)}] ${s.text}`).join('\n')
@@ -249,6 +292,7 @@ export const TOOLS = [
             maxResultsPerQuery: a.max_results, resolveArticleUrls: true,
         }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => serpEndpoint('google-news-scraper', { q: a.query, time: a.time, sortBy: a.sort_by, country: a.country.toLowerCase(), language: a.language, max: a.max_results }),
         format: (items) => shape(items, ['title', ['snippet', { maxString: 300 }], 'source', 'publishedAt', 'publishedText', 'url']),
         summary: (items, a) => `${items.length} Google News articles for "${a.query}"${a.time !== 'any' ? ` from the past ${a.time}` : ''}.`,
     },
@@ -275,6 +319,10 @@ export const TOOLS = [
             country: a.country.toLowerCase(), language: a.language, maxResultsPerQuery: a.max_results,
         }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => serpEndpoint('google-images-scraper', {
+            q: a.query, size: a.size, color: camel(a.color), imageType: a.image_type, time: a.time, license: camel(a.license),
+            country: a.country.toLowerCase(), language: a.language, max: a.max_results,
+        }),
         format: (items) => shape(items, ['title', 'imageUrl', 'imageWidth', 'imageHeight', 'thumbnailUrl', 'pageUrl', 'source']),
         summary: (items, a) => `${items.length} Google Images results for "${a.query}".`,
     },
@@ -297,6 +345,7 @@ export const TOOLS = [
             queries: [a.query], time: a.time, duration: a.duration, country: a.country.toLowerCase(), language: a.language, maxResultsPerQuery: a.max_results,
         }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => serpEndpoint('google-videos-scraper', { q: a.query, time: a.time, duration: a.duration, country: a.country.toLowerCase(), language: a.language, max: a.max_results }),
         format: (items) => shape(items, [
             'title', 'url', 'platform', 'channel', 'duration', 'publishedAt', 'publishedText', ['snippet', { maxString: 250 }], ['keyMoments', { maxArray: 5 }], 'isShort',
         ]),
@@ -307,8 +356,8 @@ export const TOOLS = [
         title: 'Google Jobs search',
         toolsets: ['jobs'],
         slug: 'google-jobs-scraper',
-        cost: { unit: 0.002, fixed: 0.03 },
-        description: `Search Google Jobs, which aggregates listings from LinkedIn, Indeed, Glassdoor, company career sites and more, in 26 countries. Returns job title, company, location, remote flag, source, posting date, employment type, salary (text plus parsed min, max, currency and period), a description excerpt, qualifications and apply links. Filter by date posted, employment type and remote only. Up to 100 jobs per call. Cost on your Apify account: ${price('google-jobs-scraper')}.`,
+        cost: { unit: 0.0035, fixed: 0.03 },
+        description: `Search Google Jobs, which aggregates listings from LinkedIn, Indeed, Glassdoor, company career sites and more, in 26 countries. Returns job title, company, location, remote flag, source, posting date, employment type, salary (text plus parsed min, max, currency and period), a description excerpt, qualifications and real apply links (employer site, LinkedIn, Indeed). Filter by date posted, employment type and remote only. Up to 100 jobs per call; 10 or fewer come back in about 10 seconds, more take about a minute. Cost on your Apify account: ${price('google-jobs-scraper')}.`,
         inputSchema: {
             query: z.string().min(1).describe('Job search, e.g. "software engineer", "registered nurse" or "marketing manager".'),
             location: z.string().optional().describe('City, region or area, e.g. "New York", "London" or "Austin, TX". Leave empty for the whole country.'),
@@ -316,7 +365,7 @@ export const TOOLS = [
             date_posted: z.enum(['any', 'today', '3days', 'week', 'month']).default('any').describe('Only jobs posted since yesterday, in the last 3 days, week or month.'),
             employment_type: z.enum(['any', 'fulltime', 'parttime', 'contractor', 'internship']).default('any').describe('Only jobs of this type.'),
             remote_only: z.boolean().default(false).describe('Only remote or work-from-home jobs.'),
-            max_results: maxResults(20, 100, 'jobs'),
+            max_results: maxResults(10, 100, 'jobs'),
         },
         input: (a) => ({
             queries: [a.query], ...(a.location && { location: a.location }), country: a.country, datePosted: a.date_posted,
@@ -358,6 +407,15 @@ export const TOOLS = [
             includeRelatedTopics: false,
         }),
         maxItems: (a) => a.terms.length,
+        // The instant API always compares its terms on one scale; separate scales need a normal run.
+        endpoint: (a) => (a.compare || a.terms.length === 1 ? {
+            requests: [{ url: standby('google-trends-scraper', '/interest'), params: {
+                q: a.terms.join(','), geo: a.geo.toUpperCase(), time: TRENDS_TIME[a.time_range], searchType: TRENDS_SEARCH[a.search_type] || 'web',
+                regions: a.include_regions, cities: false, related: a.include_related_queries,
+            } }],
+            rows: (body) => body.reports ?? [],
+            billing: 'billed per keyword report with data on your Apify account',
+        } : null),
         format: (items) => items.filter((r) => r.type === 'keyword-report').map((r) => compact({
             searchTerm: r.searchTerm, geo: r.geoName, timeRange: r.timeRangeLabel, comparedWith: r.comparedWith,
             averageInterest: r.averageInterest, latestInterest: r.latestInterest, peakInterest: r.peakInterest, peakDate: r.peakDate,
@@ -391,6 +449,14 @@ export const TOOLS = [
             onlyActiveTrends: a.only_active,
         }),
         maxItems: (a) => a.max_results,
+        endpoint: (a) => ({
+            requests: [{ url: standby('google-trends-scraper', '/trending'), params: {
+                geo: a.country.toUpperCase(), hours: [4, 24, 48, 168].reduce((best, h) => (Math.abs(h - a.hours) < Math.abs(best - a.hours) ? h : best), 24),
+                news: a.include_news ? 3 : 0, onlyActive: a.only_active, max: a.max_results,
+            } }],
+            rows: (body) => body.trends ?? [],
+            billing: PER_RESULT,
+        }),
         format: (items) => shape(items.filter((r) => r.type === 'trending-search'), [
             'rank', 'title', 'searchVolumeLabel', 'increasePercent', 'startedAt', 'isActive', ['relatedQueries', { maxArray: 5 }], 'categories',
             ['newsArticles', { maxArray: 3, maxString: 200 }],
