@@ -15,7 +15,7 @@ if (remoteUrl) {
     console.log(`Remote lists ${tools.length} tools after ${Math.round((Date.now() - t0) / 1000)}s: ${tools.map((t) => t.name).join(', ')}`);
     const out = [];
     const REMOTE_CASES = [
-        ['search_flights', { origin: 'JFK', destination: 'LHR', max_results: 3 }],
+        ['search_flights', { origin: 'JFK', destination: 'LHR', departure_date: '2027-01-20', max_results: 3 }],
         ['get_youtube_transcripts', { videos: ['UF8uR6Z6KLc'], max_characters: 1000 }],
         ['search_google', { query: 'best crm for startups', max_results: 5 }],
     ].filter(([name]) => !only.length || only.includes(name));
@@ -36,6 +36,7 @@ if (remoteUrl) {
 const CASES = [
     ['search_google', { query: 'best crm for startups', max_results: 5 }],
     ['search_flights', { origin: 'JFK', destination: 'LHR', max_results: 5 }],
+    ['search_flights', { origin: 'JFK', destination: 'LHR', departure_date: '2027-01-20', max_results: 5 }],
     ['search_hotels', { location: 'Paris', max_results: 5 }],
     ['search_google_shopping', { query: 'wireless earbuds', max_results: 5 }],
     ['get_youtube_transcripts', { videos: ['https://www.youtube.com/watch?v=UF8uR6Z6KLc'], max_characters: 1500 }],

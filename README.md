@@ -110,20 +110,22 @@ docker build -t automationnation-mcp . && docker run -p 8080:8080 automationnati
 
 Load only what you need with `AUTOMATIONNATION_TOOLS` (or `--tools`): a comma-separated list of toolsets or tool names. Fewer tools keep the agent's context small.
 
-| Toolset | Tools for | Claude Desktop bundle |
-|---|---|---|
-| `all` | AutomationNation Data Tools | [automationnation-mcp.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-mcp.mcpb) |
-| `travel` | Google Flights & Hotels | [automationnation-travel.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-travel.mcpb) |
-| `youtube` | YouTube Transcripts | [automationnation-youtube.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-youtube.mcpb) |
-| `shopping` | Google Shopping | [automationnation-shopping.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-shopping.mcpb) |
-| `news` | Google News | [automationnation-news.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-news.mcpb) |
-| `google-search` | Google Search | [automationnation-google-search.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-google-search.mcpb) |
-| `jobs` | Google Jobs | [automationnation-jobs.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-jobs.mcpb) |
-| `trends` | Google Trends | [automationnation-trends.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-trends.mcpb) |
-| `leads` | Google Maps Leads | [automationnation-leads.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-leads.mcpb) |
-| `ads` | Google Ads Transparency | [automationnation-ads.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-ads.mcpb) |
-| `app-reviews` | App Store & Google Play Reviews | [automationnation-app-reviews.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-app-reviews.mcpb) |
-| `ai-visibility` | AI Visibility & AI Overviews | [automationnation-ai-visibility.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-ai-visibility.mcpb) |
+One URL per job. Paste the **connector URL** into Claude, ChatGPT or any remote-MCP client and sign in with Apify (no token to copy). With a token instead, use `https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=<toolset>`.
+
+| Toolset | Tools for | Connector URL (sign in with Apify) | Claude Desktop bundle |
+|---|---|---|---|
+| `all` | AutomationNation Data Tools | `https://mcp.apify.com/?tools=automationnation/data-tools-mcp-server` | [automationnation-mcp.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-mcp.mcpb) |
+| `travel` | Google Flights & Hotels | `https://mcp.apify.com/?tools=automationnation/google-flights-scraper,automationnation/google-hotels-scraper` | [automationnation-travel.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-travel.mcpb) |
+| `youtube` | YouTube Transcripts | `https://mcp.apify.com/?tools=automationnation/youtube-transcript-scraper` | [automationnation-youtube.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-youtube.mcpb) |
+| `shopping` | Google Shopping | `https://mcp.apify.com/?tools=automationnation/google-shopping-scraper` | [automationnation-shopping.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-shopping.mcpb) |
+| `news` | Google News | `https://mcp.apify.com/?tools=automationnation/google-news-scraper` | [automationnation-news.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-news.mcpb) |
+| `google-search` | Google Search | `https://mcp.apify.com/?tools=automationnation/google-custom-search-api,automationnation/google-shopping-scraper,automationnation/google-news-scraper,automationnation/google-images-scraper,automationnation/google-videos-scraper` | [automationnation-google-search.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-google-search.mcpb) |
+| `jobs` | Google Jobs | `https://mcp.apify.com/?tools=automationnation/google-jobs-scraper` | [automationnation-jobs.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-jobs.mcpb) |
+| `trends` | Google Trends | `https://mcp.apify.com/?tools=automationnation/google-trends-scraper` | [automationnation-trends.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-trends.mcpb) |
+| `leads` | Google Maps Leads | `https://mcp.apify.com/?tools=automationnation/google-maps-leads,automationnation/uk-business-leads` | [automationnation-leads.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-leads.mcpb) |
+| `ads` | Google Ads Transparency | `https://mcp.apify.com/?tools=automationnation/google-ads-transparency-scraper` | [automationnation-ads.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-ads.mcpb) |
+| `app-reviews` | App Store & Google Play Reviews | `https://mcp.apify.com/?tools=automationnation/google-play-reviews-scraper,automationnation/app-store-reviews-scraper,automationnation/app-store-review-miner` | [automationnation-app-reviews.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-app-reviews.mcpb) |
+| `ai-visibility` | AI Visibility & AI Overviews | `https://mcp.apify.com/?tools=automationnation/aeo-auditor,automationnation/ai-visibility-tracker` | [automationnation-ai-visibility.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-ai-visibility.mcpb) |
 
 ## How it works
 

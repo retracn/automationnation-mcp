@@ -1,6 +1,6 @@
 // Writes README.md from the tool definitions, toolsets, prices and the MCP Registry listings in servers/.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { TOOLS } from '../src/tools.js';
+import { TOOLS, selectTools } from '../src/tools.js';
 import PRICES from '../src/prices.js';
 import { LISTINGS } from './listings.mjs';
 
@@ -10,10 +10,17 @@ const slugOf = (t) => (typeof t.slug === 'function' ? 'app-store-reviews-scraper
 const firstSentence = (s) => `${s.split('. ')[0].replace(/\.$/, '')}.`;
 
 const toolRows = TOOLS.map((t) => `| \`${t.name}\` | ${firstSentence(t.description)} | [${PRICES[slugOf(t)]}](https://apify.com/automationnation/${slugOf(t)}) |`).join('\n');
-const setRows = Object.entries(LISTINGS).map(([set, l]) => {
+const HOSTED = 'https://automationnation--data-tools-mcp-server.apify.actor/mcp';
+// One URL per toolset: Apify's hosted MCP server loads the toolset's Actors after an Apify sign-in (OAuth, no token to paste).
+const BUNDLES = Object.entries(LISTINGS).map(([set, l]) => {
     const file = set === 'all' ? 'automationnation-mcp.mcpb' : `automationnation-${set}.mcpb`;
-    return `| \`${set}\` | ${l.title} | [${file}](${REPO}/releases/latest/download/${file}) |`;
-}).join('\n');
+    const actors = [...new Set(selectTools(set).flatMap((t) => (typeof t.slug === 'function' ? ['google-play-reviews-scraper', 'app-store-reviews-scraper'] : [t.slug])))];
+    const oauthUrl = set === 'all' ? 'https://mcp.apify.com/?tools=automationnation/data-tools-mcp-server'
+        : `https://mcp.apify.com/?tools=${actors.map((a) => `automationnation/${a}`).join(',')}`;
+    return { toolset: set, title: l.title, description: l.description, tools: selectTools(set).map((t) => t.name), actors, oauthUrl, endpoint: set === 'all' ? HOSTED : `${HOSTED}?tools=${set}`, mcpb: `${REPO}/releases/latest/download/${file}`, file };
+});
+writeFileSync(`${root}bundles.json`, `${JSON.stringify(BUNDLES, null, 2)}\n`);
+const setRows = BUNDLES.map((b) => `| \`${b.toolset}\` | ${b.title} | \`${b.oauthUrl}\` | [${b.file}](${b.mcpb}) |`).join('\n');
 const remote = readdirSync(`${root}servers`).sort().map((d) => JSON.parse(readFileSync(`${root}servers/${d}/server.json`, 'utf8')))
     .filter((s) => s.remotes?.length)
     .map((s) => `| \`${s.name}\` | ${s.description} | \`${s.remotes[0].url.length > 90 ? `${s.remotes[0].url.slice(0, 60)}…` : s.remotes[0].url}\` |`).join('\n');
@@ -113,8 +120,10 @@ docker build -t automationnation-mcp . && docker run -p 8080:8080 automationnati
 
 Load only what you need with \`AUTOMATIONNATION_TOOLS\` (or \`--tools\`): a comma-separated list of toolsets or tool names. Fewer tools keep the agent's context small.
 
-| Toolset | Tools for | Claude Desktop bundle |
-|---|---|---|
+One URL per job. Paste the **connector URL** into Claude, ChatGPT or any remote-MCP client and sign in with Apify (no token to copy). With a token instead, use \`${HOSTED}?tools=<toolset>\`.
+
+| Toolset | Tools for | Connector URL (sign in with Apify) | Claude Desktop bundle |
+|---|---|---|---|
 ${setRows}
 
 ## How it works
