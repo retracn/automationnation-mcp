@@ -4,8 +4,15 @@ export const LISTINGS = {
         title: 'AutomationNation Data Tools',
         smithery: 'data-tools',
         icon: 'automationnation.png',
-        description: '18 data tools for AI agents: Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility.',
-        keywords: ['google', 'scraper', 'travel', 'shopping', 'news', 'jobs', 'trends', 'youtube', 'leads', 'app-reviews', 'ai-visibility'],
+        description: '20 data tools for AI agents: web pages and sites to markdown, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility.',
+        keywords: ['google', 'scraper', 'web-scraping', 'markdown', 'travel', 'shopping', 'news', 'jobs', 'trends', 'youtube', 'leads', 'app-reviews', 'ai-visibility'],
+    },
+    web: {
+        title: 'Web Pages to Markdown',
+        smithery: 'web-to-markdown',
+        icon: 'automationnation.png',
+        description: 'Read any web page or crawl a whole site as clean markdown for AI agents and RAG: main content, title, links.',
+        keywords: ['web-scraping', 'markdown', 'crawler', 'rag', 'firecrawl-alternative'],
     },
     travel: {
         title: 'Google Flights & Hotels',

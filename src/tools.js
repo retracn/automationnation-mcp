@@ -49,10 +49,26 @@ const TRENDS_TIME = {
 const TRENDS_SEARCH = { web: '', images: 'images', news: 'news', youtube: 'youtube', shopping: 'froogle' };
 const JOB_COUNTRIES = ['us', 'gb', 'ca', 'in', 'sg', 'za', 'ae', 'ph', 'my', 'ng', 'pk', 'hk', 'gh', 'qa', 'sa', 'eg', 'de', 'ch', 'es', 'mx', 'ar', 'co', 'pe', 'it', 'br', 'jp'];
 const IMAGE_COLORS = ['any', 'color', 'black_and_white', 'transparent', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'white', 'gray', 'black', 'brown'];
+/** One page (Firecrawl v1 `data` or a dataset row) for the agent: markdown cut to max_characters. */
+const pageRow = (d, requested, a) => {
+    const md = d.markdown ?? '';
+    const max = a.max_characters ?? 20000;
+    return {
+        url: d.metadata?.url ?? d.url ?? requested,
+        title: d.metadata?.title,
+        description: d.metadata?.description,
+        language: d.metadata?.language,
+        statusCode: d.metadata?.statusCode,
+        ...(d.metadata?.error && { error: d.metadata.error }),
+        markdown: md.length > max ? `${md.slice(0, max)}\n\n[… cut at ${max} of ${md.length} characters]` : md,
+        ...(d.links && { links: d.links.slice(0, 200) }),
+    };
+};
 const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 // Instant APIs: most Actors also answer over HTTP in Standby mode (a warm container, no Actor start per call).
-// A tool's endpoint(args) returns { requests: [{ url, params }], rows(body, params), billing, errorRows? } or null
+// A tool's endpoint(args) returns { requests: [{ url, params, body? }], rows(body, params), billing, errorRows? } or null
+// (a request with a body is POSTed as JSON)
 // to start a normal Actor run instead. AUTOMATIONNATION_STANDBY_BASE (with {slug}) points them elsewhere for tests.
 const standby = (slug, path) => `${(process.env.AUTOMATIONNATION_STANDBY_BASE || 'https://automationnation--{slug}.apify.actor').replace('{slug}', slug)}${path}`;
 const CSE_URL = process.env.AUTOMATIONNATION_CSE_URL || standby('google-custom-search-api', '/customsearch/v1');
@@ -67,6 +83,59 @@ const appStore = (a) => {
 const serpEndpoint = (slug, params) => ({ requests: [{ url: standby(slug, '/search'), params }], rows: (body) => body.results ?? [], billing: PER_RESULT });
 
 export const TOOLS = [
+    {
+        name: 'scrape_webpage',
+        title: 'Web page to markdown',
+        toolsets: ['web'],
+        slug: 'firecrawl-compatible-api',
+        cost: { unit: 0.001 },
+        description: `Read web pages as clean markdown: the main content without navigation, ads or footers, plus title, description and language, and optionally every link on the page. Use it to read an article, docs page, blog post or product page, or to follow up on search results. Up to 10 URLs per call, fetched in parallel in a few seconds (no browser, so pages that only render with JavaScript come back thin). Cost on your Apify account: ${price('firecrawl-compatible-api')}.`,
+        inputSchema: {
+            urls: z.array(z.string().min(1)).min(1).max(10).describe('Page URLs, e.g. ["https://docs.apify.com/academy"]. "https://" is added if missing.'),
+            only_main_content: z.boolean().default(true).describe('Leave out navigation, headers, footers and sidebars.'),
+            include_links: z.boolean().default(false).describe('Also return every link on each page (for crawling or finding related pages).'),
+            max_characters: z.number().int().min(500).max(200000).default(20000).describe('Markdown characters to return per page; the rest is cut (the cut is noted).'),
+        },
+        input: (a) => ({ urls: a.urls, mode: 'scrape', formats: ['markdown', ...(a.include_links ? ['links'] : [])], onlyMainContent: a.only_main_content }),
+        maxItems: (a) => a.urls.length,
+        // The Actor's Firecrawl v1-compatible /v1/scrape (a warm Standby run): one request per URL, all at once.
+        endpoint: (a) => ({
+            requests: a.urls.map((u) => ({
+                url: standby('firecrawl-compatible-api', '/v1/scrape'),
+                params: { url: u },
+                body: { url: u, formats: ['markdown', ...(a.include_links ? ['links'] : [])], onlyMainContent: a.only_main_content },
+            })),
+            rows: (body, params) => (body.data ? [pageRow(body.data, params.url, a)] : []),
+            errorRows: (body, params) => [{ url: params.url, error: body?.error ?? 'failed' }],
+            billing: 'billed per page that loads on your Apify account',
+        }),
+        format: (items) => items,
+        summary: (items) => `${items.filter((i) => !i.error).length} of ${items.length} pages read.`,
+    },
+    {
+        name: 'crawl_website',
+        title: 'Crawl a website to markdown',
+        toolsets: ['web'],
+        slug: 'firecrawl-compatible-api',
+        cost: { unit: 0.001 },
+        description: `Crawl a website from a start URL and return each page as markdown: follows links on the same site (and its sitemap), under the start URL's path unless you allow the whole site. Use it to read a documentation site, blog or knowledge base into context or a RAG index. Takes about a second per page; use max_pages to stay small. Cost on your Apify account: ${price('firecrawl-compatible-api')}.`,
+        inputSchema: {
+            url: z.string().min(1).describe('Start URL, e.g. https://docs.apify.com/academy.'),
+            max_pages: z.number().int().min(1).max(500).default(20).describe('Pages to crawl, 1–500. Each page is billed.'),
+            whole_site: z.boolean().default(false).describe('Also crawl pages outside the start URL\'s path (same site).'),
+            include_paths: z.array(z.string()).optional().describe('Only crawl paths matching these regexes, e.g. ["^/blog/"].'),
+            exclude_paths: z.array(z.string()).optional().describe('Skip paths matching these regexes, e.g. ["^/tag/"].'),
+            max_characters: z.number().int().min(500).max(100000).default(8000).describe('Markdown characters to return per page; the rest is cut.'),
+        },
+        input: (a) => ({
+            urls: [a.url], mode: 'crawl', limit: a.max_pages, formats: ['markdown'], allowBackwardLinks: a.whole_site,
+            ...(a.include_paths?.length && { includePaths: a.include_paths }),
+            ...(a.exclude_paths?.length && { excludePaths: a.exclude_paths }),
+        }),
+        maxItems: (a) => a.max_pages,
+        format: (items, a) => items.map((d) => pageRow(d, d.url, a)),
+        summary: (items, a) => `${items.length} pages crawled from ${a.url}.`,
+    },
     {
         name: 'search_flights',
         title: 'Google Flights search',
@@ -666,6 +735,7 @@ export const TOOLS = [
 
 export const TOOLSETS = {
     all: 'Every tool',
+    web: 'Web pages and sites to markdown (scrape and crawl)',
     travel: 'Google Flights and Google Hotels',
     shopping: 'Google Shopping',
     youtube: 'YouTube transcripts',

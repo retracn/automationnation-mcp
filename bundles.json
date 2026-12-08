@@ -2,8 +2,10 @@
   {
     "toolset": "all",
     "title": "AutomationNation Data Tools",
-    "description": "18 data tools for AI agents: Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility.",
+    "description": "20 data tools for AI agents: web pages and sites to markdown, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility.",
     "tools": [
+      "scrape_webpage",
+      "crawl_website",
       "search_flights",
       "search_hotels",
       "search_google",
@@ -24,6 +26,7 @@
       "check_ai_visibility"
     ],
     "actors": [
+      "firecrawl-compatible-api",
       "google-flights-scraper",
       "google-hotels-scraper",
       "google-custom-search-api",
@@ -47,6 +50,22 @@
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-mcp.mcpb",
     "file": "automationnation-mcp.mcpb"
+  },
+  {
+    "toolset": "web",
+    "title": "Web Pages to Markdown",
+    "description": "Read any web page or crawl a whole site as clean markdown for AI agents and RAG: main content, title, links.",
+    "tools": [
+      "scrape_webpage",
+      "crawl_website"
+    ],
+    "actors": [
+      "firecrawl-compatible-api"
+    ],
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/firecrawl-compatible-api",
+    "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=web",
+    "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-web.mcpb",
+    "file": "automationnation-web.mcpb"
   },
   {
     "toolset": "travel",

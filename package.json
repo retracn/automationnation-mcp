@@ -1,6 +1,6 @@
 {
   "name": "automationnation-mcp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "MCP server with 18 data tools for AI agents: Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs, Trends, Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility. Runs AutomationNation's Apify Actors on your Apify account.",
   "type": "module",
   "bin": {

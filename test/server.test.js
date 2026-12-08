@@ -36,6 +36,11 @@ const mock = createServer(async (req, res) => {
         if (url.searchParams.get('url') === 'nocaptions1') return send(404, { videoId: 'nocaptions1', status: 'no_captions', error: 'No captions. Nothing was charged.' });
         return send(200, ROWS['automationnation~youtube-transcript-scraper'][0]);
     }
+    if (url.pathname === '/standby/firecrawl-compatible-api/v1/scrape') {
+        const target = JSON.parse(body).url;
+        if (target.includes('down')) return send(502, { success: false, error: `Couldn't load ${target}: timeout` });
+        return send(200, { success: true, data: { markdown: `# Page\n\n${'word '.repeat(400)}`, links: ['https://ex.com/a'], metadata: { title: 'Page', url: target, statusCode: 200 } } });
+    }
     if (url.pathname === '/cse/customsearch/v1') {
         const start = Number(url.searchParams.get('start'));
         const num = Number(url.searchParams.get('num'));
@@ -72,7 +77,7 @@ async function connect(env) {
 test('lists every tool without a token and explains how to add one', async () => {
     const client = await connect({});
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 19);
+    assert.equal(tools.length, 21);
     for (const t of tools) {
         assert.ok(t.description.length > 80, `${t.name} has a real description`);
         assert.equal(t.annotations.readOnlyHint, true);
@@ -121,6 +126,25 @@ test('search_flights with a date uses the instant API, no run', async () => {
     assert.match(head, /^2 flights JFK → LHR departing 2026-11-12/);
     assert.match(served, /Served by https:\/\/apify\.com\/automationnation\/google-flights-scraper .*billed per result/);
     assert.equal(JSON.parse(json)[0].legs, undefined);
+});
+
+test('scrape_webpage POSTs each URL to the instant /v1/scrape and cuts long markdown', async () => {
+    calls.length = 0;
+    const client = await connect({ APIFY_TOKEN: 'test-token' });
+    const res = await client.callTool({ name: 'scrape_webpage', arguments: { urls: ['https://ex.com/', 'https://down.example/'], include_links: true, max_characters: 500 } });
+    assert.ok(!res.isError, res.content[0].text);
+    const posts = calls.filter((c) => c.path === '/standby/firecrawl-compatible-api/v1/scrape');
+    assert.equal(posts.length, 2);
+    assert.equal(posts[0].method, 'POST');
+    assert.equal(posts[0].auth, 'Bearer test-token');
+    assert.deepEqual(posts[0].body, { url: 'https://ex.com/', formats: ['markdown', 'links'], onlyMainContent: true });
+    const [head, , json] = res.content[0].text.split('\n');
+    assert.equal(head, '1 of 2 pages read.');
+    const rows = JSON.parse(json);
+    assert.equal(rows[0].title, 'Page');
+    assert.match(rows[0].markdown, /\[… cut at 500 of \d+ characters\]$/);
+    assert.deepEqual(rows[0].links, ['https://ex.com/a']);
+    assert.deepEqual(rows[1], { url: 'https://down.example/', error: "Couldn't load https://down.example/: timeout" });
 });
 
 test('transcripts honour timestamps and the character limit', async () => {

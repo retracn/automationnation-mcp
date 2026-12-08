@@ -2,7 +2,7 @@
 
 [![automationnation-mcp MCP server](https://glama.ai/mcp/servers/retracn/automationnation-mcp/badges/score.svg)](https://glama.ai/mcp/servers/retracn/automationnation-mcp) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.retracn-0b57d0)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.retracn)
 
-An MCP server with 18 data tools for Claude, ChatGPT, Cursor, VS Code and other AI agents. Each tool runs one of [AutomationNation's Apify Actors](https://apify.com/automationnation) on **your Apify account** and returns compact JSON the agent can use straight away: flight fares, hotel prices, product prices, news, jobs, search trends, local business leads, competitors' ads, YouTube transcripts, app reviews and AI-search visibility.
+An MCP server with 20 data tools for Claude, ChatGPT, Cursor, VS Code and other AI agents. Each tool runs one of [AutomationNation's Apify Actors](https://apify.com/automationnation) on **your Apify account** and returns compact JSON the agent can use straight away: flight fares, hotel prices, product prices, news, jobs, search trends, local business leads, competitors' ads, YouTube transcripts, app reviews and AI-search visibility.
 
 - **Purpose-built tools**: short, documented inputs (`origin`, `destination`, `departure_date`…) instead of raw scraper schemas, and outputs trimmed to the fields an agent needs.
 - **Pay per result, no subscription**: usage is billed by each Actor on your Apify account (prices below). [A free Apify account](https://console.apify.com/sign-up) includes monthly credit.
@@ -15,6 +15,8 @@ An MCP server with 18 data tools for Claude, ChatGPT, Cursor, VS Code and other 
 
 | Tool | What it does | Price on your Apify account |
 |---|---|---|
+| `scrape_webpage` | Read web pages as clean markdown: the main content without navigation, ads or footers, plus title, description and language, and optionally every link on the page. | [$1 per 1,000 pages, $5 per 1,000 searches, $2 per 1,000 maps ($0.80 per 1,000 pages on Gold and above)](https://apify.com/automationnation/firecrawl-compatible-api) |
+| `crawl_website` | Crawl a website from a start URL and return each page as markdown: follows links on the same site (and its sitemap), under the start URL's path unless you allow the whole site. | [$1 per 1,000 pages, $5 per 1,000 searches, $2 per 1,000 maps ($0.80 per 1,000 pages on Gold and above)](https://apify.com/automationnation/firecrawl-compatible-api) |
 | `search_flights` | Search Google Flights for one route and date. | [$0.50 per 1,000 flights ($0.35 on Gold and above)](https://apify.com/automationnation/google-flights-scraper) |
 | `search_hotels` | Search Google Hotels for a city, neighbourhood or landmark. | [$1 per 1,000 hotels ($0.80 on Gold and above)](https://apify.com/automationnation/google-hotels-scraper) |
 | `search_google` | Search Google and get the web results in Google's order: title, URL, site and snippet for each. | [$5 per 1,000 searches of up to 10 results ($4 on Gold and above)](https://apify.com/automationnation/google-custom-search-api) |
@@ -115,6 +117,7 @@ One URL per job. Paste the **connector URL** into Claude, ChatGPT or any remote-
 | Toolset | Tools for | Connector URL (sign in with Apify) | Claude Desktop bundle |
 |---|---|---|---|
 | `all` | AutomationNation Data Tools | `https://mcp.apify.com/?tools=automationnation/data-tools-mcp-server` | [automationnation-mcp.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-mcp.mcpb) |
+| `web` | Web Pages to Markdown | `https://mcp.apify.com/?tools=automationnation/firecrawl-compatible-api` | [automationnation-web.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-web.mcpb) |
 | `travel` | Google Flights & Hotels | `https://mcp.apify.com/?tools=automationnation/google-flights-scraper,automationnation/google-hotels-scraper` | [automationnation-travel.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-travel.mcpb) |
 | `youtube` | YouTube Transcripts | `https://mcp.apify.com/?tools=automationnation/youtube-transcript-scraper` | [automationnation-youtube.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-youtube.mcpb) |
 | `shopping` | Google Shopping | `https://mcp.apify.com/?tools=automationnation/google-shopping-scraper` | [automationnation-shopping.mcpb](https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-shopping.mcpb) |
@@ -146,7 +149,7 @@ Every Actor is also available on Apify's hosted MCP server with OAuth sign-in. T
 | `io.github.retracn/app-reviews-ai` | AI summary of App Store and Google Play reviews: bugs, feature requests and critical issues. | `https://mcp.apify.com/?tools=automationnation/app-store-review-miner` |
 | `io.github.retracn/app-store-reviews` | App Store reviews for AI agents: any app or country, past the 500-review limit, with dev replies. | `https://mcp.apify.com/?tools=automationnation/app-store-reviews-scraper` |
 | `io.github.retracn/automationnation` | Google Shopping, Flights, Hotels, News, Images, Ads, Jobs, Trends, YouTube transcripts, leads. | `https://mcp.apify.com/?tools=automationnation/google-maps-le…` |
-| `io.github.retracn/automationnation-mcp` | Agent tools: Google web search, Flights, Hotels, Shopping, News, Jobs, Trends, Maps leads, YouTube | `https://mcp.apify.com/?tools=automationnation/data-tools-mcp-server` |
+| `io.github.retracn/automationnation-mcp` | Agent tools: web pages to markdown, Google search, Flights, Hotels, Shopping, News, Jobs, Trends, leads, YouTube | `https://mcp.apify.com/?tools=automationnation/data-tools-mcp-server` |
 | `io.github.retracn/google-ads-transparency` | Competitors' Google ads for AI agents: every ad a brand runs, with dates and ad text. | `https://mcp.apify.com/?tools=automationnation/google-ads-transparency-scraper` |
 | `io.github.retracn/google-ai-overview-tracker` | Check if Google AI Overviews cite your website: citations, competitors and changes over time. | `https://mcp.apify.com/?tools=automationnation/aeo-auditor` |
 | `io.github.retracn/google-flights` | Google Flights for AI agents: prices, airlines, flight numbers, times, stops, emissions. | `https://mcp.apify.com/?tools=automationnation/google-flights-scraper` |

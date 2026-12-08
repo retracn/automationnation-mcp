@@ -4,9 +4,9 @@ import { explainError, getItems, getRun, runActor, runUrl } from './apify.js';
 import { compact } from './format.js';
 import { actorOf, chargeCap, selectTools } from './tools.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 
-const INSTRUCTIONS = `Data tools backed by AutomationNation's Apify Actors: Google web search, Google Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps business leads, Google Ads Transparency, YouTube transcripts, App Store and Google Play reviews, and AI search visibility.
+const INSTRUCTIONS = `Data tools backed by AutomationNation's Apify Actors: web pages and whole sites as markdown, Google web search, Google Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps business leads, Google Ads Transparency, YouTube transcripts, App Store and Google Play reviews, and AI search visibility.
 Every tool call is billed per result on the user's Apify account (Apify's free plan includes monthly credit). Most calls go to the Actor's instant HTTP API and answer in seconds; the rest start an Apify run. Keep max_results modest unless the user asks for more.
 Tools return a one-line summary, a link to the Apify run and compact JSON. If a tool says the run is still running, call get_run_results with its run_id a little later.`;
 
@@ -32,14 +32,17 @@ function render({ summary, run, items, elapsed, note }) {
 /** Tools whose endpoint() answers call the Actor's instant HTTP API (Standby) instead of starting an Actor run. */
 async function executeEndpoint(tool, args, extra, token, ep) {
     const started = Date.now();
-    const results = await Promise.all(ep.requests.map(async ({ url, params }) => {
+    const results = await Promise.all(ep.requests.map(async ({ url, params, body: payload }) => {
         try {
-            const res = await fetch(`${url}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`, {
-                headers: { Authorization: `Bearer ${token}` },
+            // GET with the params as a query string, or POST the JSON body (params then only label the rows).
+            const res = await fetch(payload ? url : `${url}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`, {
+                method: payload ? 'POST' : 'GET',
+                headers: { Authorization: `Bearer ${token}`, ...(payload && { 'Content-Type': 'application/json' }) },
+                ...(payload && { body: JSON.stringify(payload) }),
                 signal: extra?.signal ?? AbortSignal.timeout(120_000),
             });
             const body = await res.json().catch(() => ({}));
-            if (!res.ok) return { items: ep.errorRows?.(body) ?? [], error: body?.error?.message ?? body?.error ?? `HTTP ${res.status}` };
+            if (!res.ok) return { items: ep.errorRows?.(body, params) ?? [], error: body?.error?.message ?? body?.error ?? `HTTP ${res.status}` };
             return { items: ep.rows(body, params) };
         } catch (e) {
             return { error: e.message };

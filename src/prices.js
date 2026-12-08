@@ -19,5 +19,6 @@ export default {
     "uk-business-leads": "$0.025 per lead ($0.02 on Gold)",
     "app-store-review-miner": "$0.05 per app report ($0.04 on Gold)",
     "companies-house-leads": "$0.005 per lead",
-    "contact-waterfall-enrichment": "$0.015 per company"
+    "contact-waterfall-enrichment": "$0.015 per company",
+    "firecrawl-compatible-api": "$1 per 1,000 pages, $5 per 1,000 searches, $2 per 1,000 maps ($0.80 per 1,000 pages on Gold and above)"
 };
