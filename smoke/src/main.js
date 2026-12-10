@@ -34,6 +34,8 @@ if (remoteUrl) {
     await Actor.exit();
 }
 const CASES = [
+    ['scrape_webpage', { urls: ['https://docs.apify.com/academy', 'https://en.wikipedia.org/wiki/Web_scraping'], max_characters: 2000 }],
+    ['crawl_website', { url: 'https://docs.apify.com/academy/web-scraping-for-beginners', max_pages: 3 }],
     ['search_google', { query: 'best crm for startups', max_results: 5 }],
     ['search_flights', { origin: 'JFK', destination: 'LHR', max_results: 5 }],
     ['search_flights', { origin: 'JFK', destination: 'LHR', departure_date: '2027-01-20', max_results: 5 }],

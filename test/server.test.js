@@ -41,6 +41,13 @@ const mock = createServer(async (req, res) => {
         if (target.includes('down')) return send(502, { success: false, error: `Couldn't load ${target}: timeout` });
         return send(200, { success: true, data: { markdown: `# Page\n\n${'word '.repeat(400)}`, links: ['https://ex.com/a'], metadata: { title: 'Page', url: target, statusCode: 200 } } });
     }
+    if (url.pathname === '/standby/career-site-jobs-api/jobs') {
+        if (url.searchParams.get('company') === 'nobody') return send(404, { error: 'No public job board found for "nobody". Nothing was charged.' });
+        return send(200, { company: 'Stripe', ats: 'greenhouse', jobs: [{ title: 'Backend Engineer', location: 'Dublin', salaryText: '€80,000 - €120,000', descriptionText: 'd'.repeat(2000), applyUrl: 'https://x/apply', descriptionHtml: '<p>x</p>' }] });
+    }
+    if (url.pathname === '/standby/youtube-search-scraper/search') return send(200, { results: [{ videoId: 'abc12345678', title: 'AI agents', viewCount: 1200, thumbnail: 'x', publishedAtApprox: 'y' }] });
+    if (url.pathname === '/standby/document-to-markdown/convert') return send(200, { url: url.searchParams.get('url'), title: 'Paper', fileType: 'pdf', pageCount: 15, markdown: `# Paper\n\n${'w '.repeat(3000)}`, metadata: { producer: 'x' } });
+    if (url.pathname === '/standby/website-screenshot-api/screenshot') return send(200, { url: url.searchParams.get('url'), screenshotUrl: 'https://api.apify.com/v2/key-value-stores/s/records/a.jpg', title: 'Home', width: 1440, height: 900, bytes: 5 });
     if (url.pathname === '/cse/customsearch/v1') {
         const start = Number(url.searchParams.get('start'));
         const num = Number(url.searchParams.get('num'));
@@ -77,7 +84,7 @@ async function connect(env) {
 test('lists every tool without a token and explains how to add one', async () => {
     const client = await connect({});
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 21);
+    assert.equal(tools.length, 28);
     for (const t of tools) {
         assert.ok(t.description.length > 80, `${t.name} has a real description`);
         assert.equal(t.annotations.readOnlyHint, true);
@@ -242,4 +249,36 @@ test('HTTP mode: readiness probe, token-free listing and per-request tokens', as
     } finally {
         child.kill();
     }
+});
+
+test('new instant tools: company jobs, YouTube search, documents, screenshots', async () => {
+    calls.length = 0;
+    const client = await connect({ APIFY_TOKEN: 'test-token' });
+    const jobs = await client.callTool({ name: 'get_company_jobs', arguments: { companies: ['stripe', 'nobody'], keywords: ['engineer', 'backend'], remote_only: true, max_results_per_company: 5 } });
+    assert.ok(!jobs.isError, jobs.content[0].text);
+    const jq = calls.filter((c) => c.path === '/standby/career-site-jobs-api/jobs').map((c) => c.query);
+    assert.deepEqual(jq.find((q) => q.company === 'stripe'), { company: 'stripe', q: 'engineer,backend', remote: 'true', limit: '5', description: 'true' });
+    const [jhead, , jjson] = jobs.content[0].text.split('\n');
+    assert.equal(jhead, '1 open jobs from 2 companies.');
+    const jrows = JSON.parse(jjson);
+    assert.equal(jrows[0].company, 'Stripe');
+    assert.ok(jrows[0].descriptionText.length <= 401);
+    assert.equal(jrows[0].descriptionHtml, undefined);
+    assert.match(jrows[1].error, /No public job board/);
+
+    const yt = await client.callTool({ name: 'search_youtube', arguments: { query: 'ai agents', upload_date: 'month', sort_by: 'views', max_results: 10 } });
+    assert.ok(!yt.isError, yt.content[0].text);
+    assert.deepEqual(calls.find((c) => c.path === '/standby/youtube-search-scraper/search').query, { q: 'ai agents', limit: '10', sort: 'views', shorts: 'true', details: 'false', uploadDate: 'month' });
+    assert.equal(JSON.parse(yt.content[0].text.split('\n')[2])[0].thumbnail, undefined);
+
+    const doc = await client.callTool({ name: 'convert_document_to_markdown', arguments: { urls: ['https://arxiv.org/pdf/1706.03762'], max_characters: 1000 } });
+    const drow = JSON.parse(doc.content[0].text.split('\n').slice(2).join('\n'))[0];
+    assert.equal(drow.pageCount, 15);
+    assert.ok(drow.markdown.length < 1100);
+    assert.equal(drow.metadata, undefined);
+
+    const shot = await client.callTool({ name: 'take_website_screenshot', arguments: { urls: ['apify.com'], device: 'mobile' } });
+    assert.equal(calls.find((c) => c.path === '/standby/website-screenshot-api/screenshot').query.response, 'json');
+    assert.match(shot.content[0].text, /^1 of 1 screenshots taken/);
+    assert.equal(calls.filter((c) => c.method === 'POST').length, 0, 'no Actor runs');
 });

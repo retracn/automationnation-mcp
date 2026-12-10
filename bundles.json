@@ -42,7 +42,6 @@
       "google-ads-transparency-scraper",
       "google-play-reviews-scraper",
       "app-store-reviews-scraper",
-      "app-store-review-miner",
       "aeo-auditor",
       "ai-visibility-tracker"
     ],
@@ -225,10 +224,9 @@
     ],
     "actors": [
       "google-play-reviews-scraper",
-      "app-store-reviews-scraper",
-      "app-store-review-miner"
+      "app-store-reviews-scraper"
     ],
-    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-play-reviews-scraper,automationnation/app-store-reviews-scraper,automationnation/app-store-review-miner",
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-play-reviews-scraper,automationnation/app-store-reviews-scraper",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=app-reviews",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-app-reviews.mcpb",
     "file": "automationnation-app-reviews.mcpb"
