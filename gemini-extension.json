@@ -1,0 +1,13 @@
+{
+  "name": "automationnation",
+  "version": "1.3.0",
+  "description": "Live Google Trends, Flights, Hotels, Jobs, Shopping, News and YouTube transcripts for Gemini CLI, via Apify. Needs APIFY_TOKEN in your environment.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "automationnation": {
+      "command": "npx",
+      "args": ["-y", "automationnation-mcp@1.3.0"],
+      "env": { "APIFY_TOKEN": "$APIFY_TOKEN" }
+    }
+  }
+}
