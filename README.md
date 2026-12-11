@@ -63,7 +63,7 @@ MCP Registry name: `io.github.retracn/automationnation-mcp`.
 **Claude Code**
 
 ```bash
-claude mcp add automationnation -e APIFY_TOKEN=your_apify_token -- npx -y automationnation-mcp
+claude mcp add automationnation -e APIFY_TOKEN=your_apify_token -- npx -y github:retracn/automationnation-mcp
 ```
 
 **Gemini CLI** (installs this repo as an extension; set `APIFY_TOKEN` in your shell first)
@@ -79,7 +79,7 @@ gemini extensions install https://github.com/retracn/automationnation-mcp
   "mcpServers": {
     "automationnation": {
       "command": "npx",
-      "args": ["-y", "automationnation-mcp"],
+      "args": ["-y", "github:retracn/automationnation-mcp"],
       "env": { "APIFY_TOKEN": "your_apify_token", "AUTOMATIONNATION_TOOLS": "all" }
     }
   }
@@ -117,7 +117,7 @@ mcpServers:
 **Self-hosted over HTTP** (one deployment serves many users; each client sends its own token as `Authorization: Bearer <APIFY_TOKEN>`):
 
 ```bash
-npx -y automationnation-mcp --http --port 8080      # http://localhost:8080/mcp
+npx -y github:retracn/automationnation-mcp --http --port 8080      # http://localhost:8080/mcp
 docker build -t automationnation-mcp . && docker run -p 8080:8080 automationnation-mcp --http
 ```
 

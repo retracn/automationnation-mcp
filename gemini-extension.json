@@ -6,7 +6,7 @@
   "mcpServers": {
     "automationnation": {
       "command": "npx",
-      "args": ["-y", "automationnation-mcp@1.4.0"],
+      "args": ["-y", "github:retracn/automationnation-mcp"],
       "env": { "APIFY_TOKEN": "$APIFY_TOKEN" }
     }
   }
