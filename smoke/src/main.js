@@ -18,6 +18,13 @@ if (remoteUrl) {
         ['search_flights', { origin: 'JFK', destination: 'LHR', departure_date: '2027-01-20', max_results: 3 }],
         ['get_youtube_transcripts', { videos: ['UF8uR6Z6KLc'], max_characters: 1000 }],
         ['search_google', { query: 'best crm for startups', max_results: 5 }],
+        ['get_company_jobs', { companies: ['stripe'], keywords: ['engineer'], max_results_per_company: 3, include_description: false }],
+        ['search_youtube', { query: 'sourdough bread recipe', max_results: 3 }],
+        ['get_youtube_channel_videos', { channel: '@mkbhd', max_results: 3 }],
+        ['get_youtube_comments', { video: 'UF8uR6Z6KLc', max_results: 5 }],
+        ['get_keyword_suggestions', { keyword: 'running shoes', max_results: 10 }],
+        ['convert_document_to_markdown', { urls: ['https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'], max_characters: 1000 }],
+        ['take_website_screenshot', { urls: ['https://example.com'] }],
     ].filter(([name]) => !only.length || only.includes(name));
     for (const [name, args] of REMOTE_CASES) {
         const s0 = Date.now();
@@ -56,6 +63,13 @@ const CASES = [
     ['check_ai_visibility', { brand: 'Notion', domain: 'notion.so', prompts: ['What is the best note-taking app for teams?'], engines: ['claude'] }],
     ['find_local_businesses', { business_type: 'dentist', location: 'Austin, TX', max_results: 3 }],
     ['find_uk_business_leads', { business_type: 'plumber', cities: ['Leeds'], max_results: 3 }],
+    ['get_company_jobs', { companies: ['stripe'], keywords: ['engineer'], max_results_per_company: 3, include_description: false }],
+    ['search_youtube', { query: 'sourdough bread recipe', max_results: 3 }],
+    ['get_youtube_channel_videos', { channel: '@mkbhd', max_results: 3 }],
+    ['get_youtube_comments', { video: 'UF8uR6Z6KLc', max_results: 5 }],
+    ['get_keyword_suggestions', { keyword: 'running shoes', max_results: 10 }],
+    ['convert_document_to_markdown', { urls: ['https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'], max_characters: 1000 }],
+    ['take_website_screenshot', { urls: ['https://example.com'] }],
 ].filter(([name]) => !only.length || only.includes(name));
 
 const client = new Client({ name: 'smoke', version: '1.0.0' });
