@@ -1,6 +1,6 @@
 # Google Data MCP Server: Flights, Hotels, Shopping, YouTube and more for AI agents
 
-**One MCP server with 20 data tools for Claude, ChatGPT, Cursor and other AI agents.** Connect it with one URL and your agent can read any web page or crawl a site as markdown, search Google, look up Google Flights fares, Google Hotels prices, Google Shopping, News, Images, Videos, Jobs and Trends, YouTube transcripts, Google Maps business leads, competitors' Google ads, App Store and Google Play reviews, and AI-search visibility. No install and no scraping code.
+**One MCP server with 27 data tools for Claude, ChatGPT, Cursor and other AI agents.** Connect it with one URL and your agent can read any web page, crawl a site or convert PDF and Word documents to markdown, take website screenshots, search Google, look up Google Flights fares, Google Hotels prices, Google Shopping, News, Images, Videos, Jobs and Trends, keyword suggestions, any company's career-site jobs, YouTube transcripts, search, channel videos and comments, Google Maps business leads, competitors' Google ads, App Store and Google Play reviews, and AI-search visibility. No install and no scraping code.
 
 ## Connect in one step
 
@@ -47,6 +47,9 @@ Add `?tools=travel` (or `youtube`, `shopping`, `news`, `google-search`, `jobs`, 
 
 | Tool | What it returns |
 |---|---|
+| `scrape_webpage` | Any web page as clean markdown: main content, title and links |
+| `crawl_website` | A whole site (or a section) crawled as markdown pages |
+| `search_google` | Google web search results: title, link and snippet |
 | `search_flights` | Google Flights fares for a route and date: price, airlines, flight numbers, times, stops, emissions |
 | `search_hotels` | Google Hotels: nightly prices with taxes, stay total, stars, rating, reviews, location |
 | `search_google_shopping` | Google Shopping products: price, discount, store, delivery, rating, reviews |
@@ -64,6 +67,13 @@ Add `?tools=travel` (or `youtube`, `shopping`, `news`, `google-search`, `jobs`, 
 | `analyze_app_reviews` | AI summary of bugs, feature requests and sentiment in app reviews |
 | `check_ai_overview_citations` | Whether Google AI Overviews cite your site for your keywords |
 | `check_ai_visibility` | Whether Google AI Overviews, Gemini and Claude mention and cite your brand |
+| `get_company_jobs` | A company's open jobs straight from its career site (Greenhouse, Lever, Ashby, Workday and more) |
+| `search_youtube` | YouTube search results: videos, Shorts, channels and playlists with views and length |
+| `get_youtube_channel_videos` | A channel's latest videos, Shorts or streams, or a playlist's videos |
+| `get_youtube_comments` | Comments on a YouTube video or Short, with likes, replies and pinned flags |
+| `get_keyword_suggestions` | Keyword ideas from Google, YouTube or Amazon autocomplete |
+| `convert_document_to_markdown` | PDF, Word, HTML or text documents from URLs as clean markdown |
+| `take_website_screenshot` | A screenshot of a web page (first screen or full page) as PNG, JPEG or PDF |
 | `get_run_results` | Results of a long run that was still going when its tool returned |
 
 ## Pricing

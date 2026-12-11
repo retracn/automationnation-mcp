@@ -4,14 +4,14 @@ export const LISTINGS = {
         title: 'AutomationNation Data Tools',
         smithery: 'data-tools',
         icon: 'automationnation.png',
-        description: '20 data tools for AI agents: web pages and sites to markdown, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility.',
+        description: '27 data tools for AI agents: web pages, sites and documents to markdown, website screenshots, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, keyword suggestions, company career-site jobs, Google Maps leads, Ads Transparency, YouTube transcripts, search and comments, app reviews and AI visibility.',
         keywords: ['google', 'scraper', 'web-scraping', 'markdown', 'travel', 'shopping', 'news', 'jobs', 'trends', 'youtube', 'leads', 'app-reviews', 'ai-visibility'],
     },
     web: {
         title: 'Web Pages to Markdown',
         smithery: 'web-to-markdown',
         icon: 'automationnation.png',
-        description: 'Read any web page or crawl a whole site as clean markdown for AI agents and RAG: main content, title, links.',
+        description: 'Read any web page, crawl a whole site or convert PDF and Word documents to clean markdown for AI agents and RAG, and take website screenshots.',
         keywords: ['web-scraping', 'markdown', 'crawler', 'rag', 'firecrawl-alternative'],
     },
     travel: {
@@ -25,7 +25,7 @@ export const LISTINGS = {
         title: 'YouTube Transcripts',
         smithery: 'youtube-transcripts',
         icon: 'youtube-transcript-scraper.png',
-        description: 'Transcripts of any YouTube video, Short, channel or playlist, with optional timestamps and translation, for summaries, quotes and RAG.',
+        description: 'Transcripts of any YouTube video, Short, channel or playlist (timestamps, translation), plus YouTube search, channel videos and comments.',
         keywords: ['youtube', 'transcript', 'captions', 'subtitles', 'video'],
     },
     shopping: {
@@ -53,14 +53,14 @@ export const LISTINGS = {
         title: 'Google Jobs',
         smithery: 'google-jobs',
         icon: 'google-jobs-scraper.png',
-        description: 'Job listings from Google Jobs in 26 countries: title, company, salary, location, remote flag, description and apply links.',
+        description: 'Job listings from Google Jobs in 26 countries (salary, location, remote flag, apply links), plus any company\'s jobs from its career site.',
         keywords: ['google-jobs', 'jobs', 'job-search', 'salaries', 'recruiting'],
     },
     trends: {
         title: 'Google Trends',
         smithery: 'google-trends',
         icon: 'google-trends-scraper.png',
-        description: 'Google Trends interest over time, top regions and rising searches for any keywords, plus what is trending right now.',
+        description: 'Google Trends interest over time, top regions and rising searches, what is trending now, and Google, YouTube and Amazon keyword suggestions.',
         keywords: ['google-trends', 'trends', 'keyword-research', 'trending'],
     },
     leads: {

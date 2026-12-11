@@ -2,7 +2,7 @@
   {
     "toolset": "all",
     "title": "AutomationNation Data Tools",
-    "description": "20 data tools for AI agents: web pages and sites to markdown, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility.",
+    "description": "27 data tools for AI agents: web pages, sites and documents to markdown, website screenshots, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, keyword suggestions, company career-site jobs, Google Maps leads, Ads Transparency, YouTube transcripts, search and comments, app reviews and AI visibility.",
     "tools": [
       "scrape_webpage",
       "crawl_website",
@@ -23,7 +23,14 @@
       "get_app_reviews",
       "analyze_app_reviews",
       "check_ai_overview_citations",
-      "check_ai_visibility"
+      "check_ai_visibility",
+      "get_company_jobs",
+      "search_youtube",
+      "get_youtube_channel_videos",
+      "get_youtube_comments",
+      "get_keyword_suggestions",
+      "convert_document_to_markdown",
+      "take_website_screenshot"
     ],
     "actors": [
       "firecrawl-compatible-api",
@@ -42,8 +49,15 @@
       "google-ads-transparency-scraper",
       "google-play-reviews-scraper",
       "app-store-reviews-scraper",
+      "app-store-review-miner",
       "aeo-auditor",
-      "ai-visibility-tracker"
+      "ai-visibility-tracker",
+      "career-site-jobs-api",
+      "youtube-search-scraper",
+      "youtube-comments-scraper",
+      "keyword-suggestions-scraper",
+      "document-to-markdown",
+      "website-screenshot-api"
     ],
     "oauthUrl": "https://mcp.apify.com/?tools=automationnation/data-tools-mcp-server",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp",
@@ -53,15 +67,19 @@
   {
     "toolset": "web",
     "title": "Web Pages to Markdown",
-    "description": "Read any web page or crawl a whole site as clean markdown for AI agents and RAG: main content, title, links.",
+    "description": "Read any web page, crawl a whole site or convert PDF and Word documents to clean markdown for AI agents and RAG, and take website screenshots.",
     "tools": [
       "scrape_webpage",
-      "crawl_website"
+      "crawl_website",
+      "convert_document_to_markdown",
+      "take_website_screenshot"
     ],
     "actors": [
-      "firecrawl-compatible-api"
+      "firecrawl-compatible-api",
+      "document-to-markdown",
+      "website-screenshot-api"
     ],
-    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/firecrawl-compatible-api",
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/firecrawl-compatible-api,automationnation/document-to-markdown,automationnation/website-screenshot-api",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=web",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-web.mcpb",
     "file": "automationnation-web.mcpb"
@@ -86,14 +104,19 @@
   {
     "toolset": "youtube",
     "title": "YouTube Transcripts",
-    "description": "Transcripts of any YouTube video, Short, channel or playlist, with optional timestamps and translation, for summaries, quotes and RAG.",
+    "description": "Transcripts of any YouTube video, Short, channel or playlist (timestamps, translation), plus YouTube search, channel videos and comments.",
     "tools": [
-      "get_youtube_transcripts"
+      "get_youtube_transcripts",
+      "search_youtube",
+      "get_youtube_channel_videos",
+      "get_youtube_comments"
     ],
     "actors": [
-      "youtube-transcript-scraper"
+      "youtube-transcript-scraper",
+      "youtube-search-scraper",
+      "youtube-comments-scraper"
     ],
-    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/youtube-transcript-scraper",
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/youtube-transcript-scraper,automationnation/youtube-search-scraper,automationnation/youtube-comments-scraper",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=youtube",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-youtube.mcpb",
     "file": "automationnation-youtube.mcpb"
@@ -154,14 +177,16 @@
   {
     "toolset": "jobs",
     "title": "Google Jobs",
-    "description": "Job listings from Google Jobs in 26 countries: title, company, salary, location, remote flag, description and apply links.",
+    "description": "Job listings from Google Jobs in 26 countries (salary, location, remote flag, apply links), plus any company's jobs from its career site.",
     "tools": [
-      "search_jobs"
+      "search_jobs",
+      "get_company_jobs"
     ],
     "actors": [
-      "google-jobs-scraper"
+      "google-jobs-scraper",
+      "career-site-jobs-api"
     ],
-    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-jobs-scraper",
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-jobs-scraper,automationnation/career-site-jobs-api",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=jobs",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-jobs.mcpb",
     "file": "automationnation-jobs.mcpb"
@@ -169,15 +194,17 @@
   {
     "toolset": "trends",
     "title": "Google Trends",
-    "description": "Google Trends interest over time, top regions and rising searches for any keywords, plus what is trending right now.",
+    "description": "Google Trends interest over time, top regions and rising searches, what is trending now, and Google, YouTube and Amazon keyword suggestions.",
     "tools": [
       "get_google_trends",
-      "get_trending_searches"
+      "get_trending_searches",
+      "get_keyword_suggestions"
     ],
     "actors": [
-      "google-trends-scraper"
+      "google-trends-scraper",
+      "keyword-suggestions-scraper"
     ],
-    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-trends-scraper",
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-trends-scraper,automationnation/keyword-suggestions-scraper",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=trends",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-trends.mcpb",
     "file": "automationnation-trends.mcpb"
@@ -224,9 +251,10 @@
     ],
     "actors": [
       "google-play-reviews-scraper",
-      "app-store-reviews-scraper"
+      "app-store-reviews-scraper",
+      "app-store-review-miner"
     ],
-    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-play-reviews-scraper,automationnation/app-store-reviews-scraper",
+    "oauthUrl": "https://mcp.apify.com/?tools=automationnation/google-play-reviews-scraper,automationnation/app-store-reviews-scraper,automationnation/app-store-review-miner",
     "endpoint": "https://automationnation--data-tools-mcp-server.apify.actor/mcp?tools=app-reviews",
     "mcpb": "https://github.com/retracn/automationnation-mcp/releases/latest/download/automationnation-app-reviews.mcpb",
     "file": "automationnation-app-reviews.mcpb"

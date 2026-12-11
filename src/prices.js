@@ -17,8 +17,15 @@ export default {
     "aeo-auditor": "$0.04 per keyword ($0.036 on Silver, $0.032 on Gold), no run fee",
     "google-maps-leads": "$0.015 per lead ($0.012 on Gold); $0.05 per business found with the no-website or unclaimed filters",
     "uk-business-leads": "$0.025 per lead ($0.02 on Gold)",
-    "app-store-review-miner": "$0.05 per app report ($0.04 on Gold)",
     "companies-house-leads": "$0.005 per lead",
     "contact-waterfall-enrichment": "$0.015 per company",
-    "firecrawl-compatible-api": "$1 per 1,000 pages, $5 per 1,000 searches, $2 per 1,000 maps ($0.80 per 1,000 pages on Gold and above)"
+    "firecrawl-compatible-api": "$1 per 1,000 pages, $5 per 1,000 searches, $2 per 1,000 maps ($0.80 per 1,000 pages on Gold and above)",
+    "career-site-jobs-api": "$2 per 1,000 jobs ($1.50 on Gold and above)",
+    "youtube-search-scraper": "$1 per 1,000 results + $1.50 per 1,000 full video details ($0.80 / $1.20 on Gold and above)",
+    "keyword-suggestions-scraper": "$0.50 per 1,000 keywords ($0.40 on Gold and above)",
+    "document-to-markdown": "$2 per 1,000 documents ($1.50 on Gold and above)",
+    "website-screenshot-api": "$1.50 per 1,000 screenshots ($1.20 on Gold and above)",
+    "youtube-comments-scraper": "$0.50 per 1,000 comments ($0.40 on Gold and above)",
+    "website-tech-detector": "$2 per 1,000 websites ($1.50 on Gold and above)",
+    "app-store-review-miner": "$0.05 per app report ($0.04 on Gold)"
 };

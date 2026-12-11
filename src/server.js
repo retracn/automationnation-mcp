@@ -4,7 +4,7 @@ import { explainError, getItems, getRun, runActor, runUrl } from './apify.js';
 import { compact } from './format.js';
 import { actorOf, chargeCap, selectTools } from './tools.js';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 const INSTRUCTIONS = `Data tools backed by AutomationNation's Apify Actors: web pages and whole sites as markdown, Google web search, Google Flights, Hotels, Shopping, News, Images, Videos, Jobs and Trends, Google Maps business leads, Google Ads Transparency, YouTube transcripts, App Store and Google Play reviews, and AI search visibility.
 Every tool call is billed per result on the user's Apify account (Apify's free plan includes monthly credit). Most calls go to the Actor's instant HTTP API and answer in seconds; the rest start an Apify run. Keep max_results modest unless the user asks for more.

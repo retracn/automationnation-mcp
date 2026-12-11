@@ -1,8 +1,8 @@
 {
   "name": "automationnation-mcp",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "mcpName": "io.github.retracn/automationnation-mcp",
-  "description": "MCP server with 18 data tools for AI agents: Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs, Trends, Maps leads, Ads Transparency, YouTube transcripts, app reviews and AI visibility. Runs AutomationNation's Apify Actors on your Apify account.",
+  "description": "MCP server with 27 data tools for AI agents: web pages and documents to markdown, website screenshots, Google web search, Flights, Hotels, Shopping, News, Images, Videos, Jobs, Trends, keyword suggestions, career-site jobs, Maps leads, Ads Transparency, YouTube transcripts, search and comments, app reviews and AI visibility. Runs AutomationNation's Apify Actors on your Apify account.",
   "type": "module",
   "bin": {
     "automationnation-mcp": "src/index.js"
